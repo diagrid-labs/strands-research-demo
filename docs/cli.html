@@ -18,13 +18,13 @@
 <body>
 <header class="band"><div class="wrap">
   <a href="https://www.diagrid.io"><img src="diagrid-logo.png" alt="Diagrid"></a>
-  <nav><a href="index.html">← Main guide</a><a href="#install">Install</a><a href="#look">Look around</a><a href="#crash">Watch a crash</a><a href="#run">Inside a run</a><a href="#mcp">MCP access</a></nav>
+  <nav><a href="index.html">← Main guide</a><a href="#install">Install</a><a href="#identity">Identity</a><a href="#look">Look around</a><a href="#crash">Watch a crash</a><a href="#run">Inside a run</a><a href="#mcp">MCP access</a></nav>
 </div></header>
 
 <div class="band hero"><div class="wrap">
   <div>
     <h1>Learn the Diagrid CLI</h1>
-    <p class="lead">Claude Code used Diagrid for you while you built the agent. The <code>diagrid</code> command line shows you the same things from your own terminal: your agent, every run, each recorded step, and which MCP tools the agent may call. About 10 minutes, after the <a href="index.html#prompts">six prompts</a>.</p>
+    <p class="lead">Claude Code used Diagrid for you while you built the agent. The <code>diagrid</code> command line shows you the same things from your own terminal: the agent's identity and connection values, every run, each recorded step, and which MCP tools the agent may call. About 10 minutes, after the <a href="index.html#prompts">six prompts</a>.</p>
   </div>
 </div></div>
 
@@ -42,8 +42,27 @@ diagrid project use default</pre></div>
   </div>
 </div></section>
 
+<section class="band" id="identity"><div class="wrap two">
+  <div>
+    <h2>2. Give the agent an identity</h2>
+    <p class="sub">Every app or agent that talks to Diagrid needs its own <b>identity</b>. Creating one gives you an <b>API token</b>. The agent sends that token, with your project's addresses, every time it connects, so Diagrid knows which agent is calling and what it is allowed to do.</p>
+    <p class="sub">Prompt 4 did this for you. This is how to do it yourself. The first line creates the identity. The rest writes the four values the agent needs into <code>.env</code>.</p>
+  </div>
+  <div>
+    <div class="code wrapme"><button class="copy">Copy</button><pre>diagrid agent create research-agent --project default --wait
+
+cat &gt;&gt; .env &lt;&lt;EOF
+APP_ID=research-agent
+DAPR_API_TOKEN=$(diagrid agent get research-agent --project default -o json | jq -r '.status.appIds[0].status.apiToken')
+DAPR_GRPC_ENDPOINT=$(diagrid project get default -o json | jq -r '.status.endpoints.grpc.url')
+DAPR_HTTP_ENDPOINT=$(diagrid project get default -o json | jq -r '.status.endpoints.http.url')
+EOF</pre></div>
+    <p class="see">Then start the agent with <code>uv run --env-file .env durable_agent.py</code>. Needs <a href="https://jqlang.org">jq</a>. If <code>.env</code> already has these lines, delete them first. <b>Keep <code>.env</code> out of git</b>: the token is a password for the agent.</p>
+  </div>
+</div></section>
+
 <section class="band" id="look"><div class="wrap">
-  <h2>2. Look around</h2>
+  <h2>3. Look around</h2>
   <p class="sub">Each of these lists one kind of thing in your project.</p>
   <div class="scroll"><table>
     <thead><tr><th>Command</th><th>What it shows</th></tr></thead>
@@ -58,7 +77,7 @@ diagrid project use default</pre></div>
 
 <section class="band" id="crash"><div class="wrap two">
   <div>
-    <h2>3. Watch a crash</h2>
+    <h2>4. Watch a crash</h2>
     <p class="sub">During prompt 5, after the agent crashes and <b>before</b> you restart it, run this. The run is still there, waiting, even though the agent process is gone.</p>
     <div class="code wrapme"><button class="copy">Copy</button><pre>diagrid workflow list --status running</pre></div>
   </div>
@@ -70,7 +89,7 @@ diagrid project use default</pre></div>
 
 <section class="band" id="run"><div class="wrap two">
   <div>
-    <h2>4. Look inside one run</h2>
+    <h2>5. Look inside one run</h2>
     <p class="sub">Copy a workflow ID from the list. This prints the question, the answer and every recorded step.</p>
     <div class="code wrapme"><button class="copy">Copy</button><pre>diagrid workflow get &lt;workflow-id&gt; --id research-agent</pre></div>
     <p class="sub" style="margin-top:18px">To count the steps instead:</p>
@@ -86,7 +105,7 @@ diagrid project use default</pre></div>
 </div></section>
 
 <section class="band" id="mcp"><div class="wrap">
-  <h2>5. Bonus: give an MCP server an identity and pick its tools</h2>
+  <h2>6. Bonus: give an MCP server an identity and pick its tools</h2>
   <p class="sub">This registers the public <a href="https://deepwiki.com">DeepWiki</a> MCP server, which answers questions about GitHub repos. Diagrid gives it its own identity, and access is denied until you grant it. Here <code>research-agent</code> gets two of its three tools.</p>
   <div class="two">
     <div>
