@@ -50,6 +50,13 @@
       "command": "kill $(lsof -ti :5001) 2>/dev/null && echo 'Agent stopped' || echo 'No agent was running'",
       "problemMatcher": [],
       "presentation": { "reveal": "always", "panel": "shared", "clear": true }
+    },
+    {
+      "label": "5 Run MCP agent",
+      "type": "shell",
+      "command": "uv run --env-file .env mcp_agent.py",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
     }
   ]
 }
