@@ -157,7 +157,78 @@ before the crash and which after. Give me the Diagrid console link.
 **You should see:** one run ID, its recorded steps (`strands_call_model`,
 `strands_execute_tool`, …) and a link to the run in the Diagrid console.
 
-## 4. Use it on your own agent
+## 4. Learn the Diagrid CLI (optional, 10 minutes)
+
+Claude Code used Diagrid for you. The `diagrid` command line shows you the same things
+directly, from your own terminal. There is also a
+[web version of this section](https://diagrid-labs.github.io/strands-research-demo/cli.html).
+
+**Install it and sign in**
+
+```bash
+curl -o- https://downloads.diagrid.io/cli/install.sh | bash
+diagrid login                 # opens your browser
+diagrid whoami                # shows your organization
+diagrid project use default   # so you don't need --project on every command
+```
+
+**Look around**
+
+| Command | What it shows |
+| --- | --- |
+| `diagrid project list` | Your projects. `default` is the one the agent uses |
+| `diagrid agent list` | The `research-agent` you created in prompt 4 |
+| `diagrid kv list` | `kvstore`, where the agent keeps its conversation memory |
+| `diagrid workflow list` | Every run of the agent, newest first, with its status |
+
+**Watch a crash from the CLI.** During prompt 5, after the agent crashes and before you
+restart it, run:
+
+```bash
+diagrid workflow list --status running
+```
+
+The run is still there, waiting, even though the agent process is gone. Restart the agent
+and run `diagrid workflow list` again: the same run ID is now `completed`.
+
+**Look inside one run.** Copy a workflow ID from the list:
+
+```bash
+diagrid workflow get <workflow-id> --id research-agent
+```
+
+It prints the question, the answer and every recorded step. To count the steps:
+
+```bash
+diagrid workflow get <workflow-id> --id research-agent | grep "name: strands" | sort | uniq -c
+```
+
+```
+   8     name: strands_call_model      ← model calls
+  12     name: strands_execute_tool    ← tool calls
+   2     name: strands_load_history    ← memory read
+   2     name: strands_save_history    ← memory write
+```
+
+**Bonus: give an MCP server an identity and pick its tools.** This registers the public
+[DeepWiki](https://deepwiki.com) MCP server, which answers questions about GitHub repos,
+and lets `research-agent` use only two of its three tools:
+
+```bash
+diagrid mcpserver create deepwiki --url https://mcp.deepwiki.com/mcp --scope research-agent
+diagrid mcpserver access grant deepwiki --caller research-agent \
+  --allow-tools read_wiki_structure,read_wiki_contents
+diagrid mcpserver access test deepwiki --caller research-agent --tool read_wiki_structure   # ALLOWED
+diagrid mcpserver access test deepwiki --caller research-agent --tool ask_wiki_question     # DENIED
+```
+
+Then run `uv run --env-file .env mcp_agent.py` (or the VS Code task **5 Run MCP agent**).
+The agent tries `ask_wiki_question` first, gets **403 Forbidden** from Diagrid, and falls
+back to the two tools it is allowed to use.
+
+Type `diagrid --help` or `diagrid <command> --help` to see everything else.
+
+## 5. Use it on your own agent
 
 Open your own agent's folder in Claude Code and run:
 
@@ -170,7 +241,7 @@ Adapters exist for Strands, LangGraph, CrewAI, Google ADK, OpenAI Agents, Pydant
 LangChain, smolagents, Claude Agent SDK and more in Python, plus .NET, Java, Go and
 TypeScript (Mastra). An agent with its own hand-written loop works too.
 
-## 5. Where to go next
+## 6. Where to go next
 
 - **[Diagrid quickstarts](https://docs.diagrid.io/getting-started/quickstarts/)**: step-by-step
   guides for durable AI agents, workflows and apps. The code is in
@@ -187,7 +258,7 @@ TypeScript (Mastra). An agent with its own hand-written loop works too.
 | `/diagrid:diagrid-debug` | Finds out why a run is stuck or failed, and reruns or stops it |
 | `/diagrid:diagrid-migrate-temporal` | Moves Temporal workflows onto Diagrid |
 
-## 6. If you get stuck
+## 7. If you get stuck
 
 | What you see | Fix |
 | --- | --- |

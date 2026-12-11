@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn the Diagrid CLI</title>
+<meta name="claude:search" content="A short hands-on guide to the Diagrid command line for workshop attendees: install and sign in, list projects, agents, stores and workflow runs, watch a crashed run wait and resume, count the recorded steps of one run, and give an MCP server an identity with per-tool access. Dark Diagrid-styled companion page to the durable Strands agent guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+.hero .wrap{grid-template-columns:minmax(0,1fr)}
+.out pre{color:var(--soft)}
+.out pre b{color:var(--ink);font-weight:500}
+.ok{color:var(--teal)}.no{color:var(--red)}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <a href="https://www.diagrid.io"><img src="diagrid-logo.png" alt="Diagrid"></a>
+  <nav><a href="index.html">← Main guide</a><a href="#install">Install</a><a href="#look">Look around</a><a href="#crash">Watch a crash</a><a href="#run">Inside a run</a><a href="#mcp">MCP access</a></nav>
+</div></header>
+
+<div class="band hero"><div class="wrap">
+  <div>
+    <h1>Learn the Diagrid CLI</h1>
+    <p class="lead">Claude Code used Diagrid for you while you built the agent. The <code>diagrid</code> command line shows you the same things from your own terminal: your agent, every run, each recorded step, and which MCP tools the agent may call. About 10 minutes, after the <a href="index.html#prompts">six prompts</a>.</p>
+  </div>
+</div></div>
+
+<section class="band" id="install"><div class="wrap two">
+  <div>
+    <h2>1. Install and sign in</h2>
+    <p class="sub">The installer works on macOS and Linux. <code>diagrid login</code> opens your browser: pick the same organization you used in Claude Code.</p>
+  </div>
+  <div>
+    <div class="code wrapme"><button class="copy">Copy</button><pre>curl -o- https://downloads.diagrid.io/cli/install.sh | bash
+diagrid login
+diagrid whoami
+diagrid project use default</pre></div>
+    <p class="see"><code>whoami</code> shows your organization. <code>project use default</code> means you don't have to add <code>--project default</code> to every command.</p>
+  </div>
+</div></section>
+
+<section class="band" id="look"><div class="wrap">
+  <h2>2. Look around</h2>
+  <p class="sub">Each of these lists one kind of thing in your project.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Command</th><th>What it shows</th></tr></thead>
+    <tbody>
+      <tr><td><code>diagrid project list</code></td><td>Your projects. <code>default</code> is the one the agent uses</td></tr>
+      <tr><td><code>diagrid agent list</code></td><td>The <code>research-agent</code> created in prompt 4</td></tr>
+      <tr><td><code>diagrid kv list</code></td><td><code>kvstore</code>, where the agent keeps its conversation memory</td></tr>
+      <tr><td><code>diagrid workflow list</code></td><td>Every run of the agent, newest first, with its status</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="crash"><div class="wrap two">
+  <div>
+    <h2>3. Watch a crash</h2>
+    <p class="sub">During prompt 5, after the agent crashes and <b>before</b> you restart it, run this. The run is still there, waiting, even though the agent process is gone.</p>
+    <div class="code wrapme"><button class="copy">Copy</button><pre>diagrid workflow list --status running</pre></div>
+  </div>
+  <div>
+    <p class="sub">Restart the agent, wait for it to finish, and list again. <b>The same workflow ID</b> is now <code>completed</code>: the run resumed, it didn't start over.</p>
+    <div class="code"><button class="copy">Copy</button><pre>diagrid workflow list</pre></div>
+  </div>
+</div></section>
+
+<section class="band" id="run"><div class="wrap two">
+  <div>
+    <h2>4. Look inside one run</h2>
+    <p class="sub">Copy a workflow ID from the list. This prints the question, the answer and every recorded step.</p>
+    <div class="code wrapme"><button class="copy">Copy</button><pre>diagrid workflow get &lt;workflow-id&gt; --id research-agent</pre></div>
+    <p class="sub" style="margin-top:18px">To count the steps instead:</p>
+    <div class="code wrapme"><button class="copy">Copy</button><pre>diagrid workflow get &lt;workflow-id&gt; --id research-agent | grep "name: strands" | sort | uniq -c</pre></div>
+  </div>
+  <div>
+    <p class="sub">You should see something like this. Each model call and each tool call is a step Diagrid recorded, so a restart doesn't run it again.</p>
+    <div class="code out"><pre>   8  name: <b>strands_call_model</b>     model calls
+  12  name: <b>strands_execute_tool</b>   tool calls
+   2  name: <b>strands_load_history</b>   memory read
+   2  name: <b>strands_save_history</b>   memory write</pre></div>
+  </div>
+</div></section>
+
+<section class="band" id="mcp"><div class="wrap">
+  <h2>5. Bonus: give an MCP server an identity and pick its tools</h2>
+  <p class="sub">This registers the public <a href="https://deepwiki.com">DeepWiki</a> MCP server, which answers questions about GitHub repos. Diagrid gives it its own identity, and access is denied until you grant it. Here <code>research-agent</code> gets two of its three tools.</p>
+  <div class="two">
+    <div>
+      <h3>Register it and grant two tools</h3>
+      <div class="code wrapme"><button class="copy">Copy</button><pre>diagrid mcpserver create deepwiki --url https://mcp.deepwiki.com/mcp --scope research-agent
+diagrid mcpserver access grant deepwiki --caller research-agent --allow-tools read_wiki_structure,read_wiki_contents</pre></div>
+    </div>
+    <div>
+      <h3>Check the rules</h3>
+      <div class="code wrapme"><button class="copy">Copy</button><pre>diagrid mcpserver access test deepwiki --caller research-agent --tool read_wiki_structure
+diagrid mcpserver access test deepwiki --caller research-agent --tool ask_wiki_question</pre></div>
+      <p class="see"><span class="ok">ALLOWED</span> for the first, <span class="no">DENIED</span> for the second.</p>
+    </div>
+  </div>
+  <h3 style="margin-top:28px">See it from the agent</h3>
+  <p class="sub">In the repo, run the MCP agent (or the VS Code task <b>5 Run MCP agent</b>). It tries <code>ask_wiki_question</code> first, gets <b>403 Forbidden</b> from Diagrid, and falls back to the two tools it may use.</p>
+  <div class="code wrapme"><button class="copy">Copy</button><pre>uv run --env-file .env mcp_agent.py</pre></div>
+</div></section>
+
+<section class="band" id="more"><div class="wrap">
+  <h2>More</h2>
+  <div class="scroll"><table>
+    <tbody>
+      <tr><td><code>diagrid --help</code></td><td>Every command</td></tr>
+      <tr><td><code>diagrid &lt;command&gt; --help</code></td><td>The options and examples for one command</td></tr>
+      <tr><td><code>diagrid web</code></td><td>Opens the Diagrid console in your browser</td></tr>
+      <tr><td><code>diagrid docs</code></td><td>Opens the Diagrid documentation</td></tr>
+    </tbody>
+  </table></div>
+  <p class="sub" style="margin-top:20px"><a href="index.html">← Back to the main guide</a> · <a href="https://docs.diagrid.io/getting-started/quickstarts/">Diagrid quickstarts</a></p>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <span>Code and README: <a href="https://github.com/diagrid-labs/strands-research-demo">diagrid-labs/strands-research-demo</a></span>
+  <a href="https://www.diagrid.io"><img src="diagrid-logo.png" alt="Diagrid"></a>
+</div></footer>
+
+<script>
+document.addEventListener("click", e => {
+  const b = e.target.closest(".copy"); if (!b) return;
+  const t = b.parentElement.querySelector("pre").textContent;
+  navigator.clipboard.writeText(t).then(() => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1400); },
+    () => { b.textContent = "Select and copy"; });
+});
+</script>
+</body>
+</html>
