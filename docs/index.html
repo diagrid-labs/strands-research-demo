@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Durable agents with Diagrid</title>
+<meta name="claude:search" content="A getting-started guide for making a Strands Agents research assistant on Amazon Bedrock durable with Diagrid, using copy-and-paste prompts in Claude Code. It shows a run that crashes and resumes, a setup checklist, six prompts, next steps and fixes for common problems. Dark Diagrid-styled tutorial page, like a quickstart or workshop handout.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical handout people follow at their own laptop
+   IDEA a Diagrid workflow run: steps recorded, a crash, the run carrying on
+   PICTURE the run drawn as a track of steps, a crash, a restart that skips finished steps
+   COLOUR Diagrid black ground, near-white ink, Diagrid teal #41bd9b, crash red #ff6568
+   TYPE Geist for everything, Geist Mono for prompts and commands
+   LAYOUT title + promise left, run track right on a laptop; stacked on a phone */
+:root{color-scheme:dark;--bg:#000;--panel:#0b0f0e;--line:#1f2a27;--ink:#f8fbfa;--soft:#a9b5b1;--teal:#41bd9b;--deep:#0b4f4a;--red:#ff6568}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Geist,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--teal)}
+code,pre,.mono{font-family:"Geist Mono",ui-monospace,Menlo,monospace}
+code{white-space:nowrap;font-size:.92em;background:#121917;border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1140px;margin:0 auto}
+header.band{padding-block:20px;border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header img{height:30px;width:auto;display:block}
+header nav{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}
+header nav a{color:var(--soft);text-decoration:none}
+header nav a:hover{color:var(--ink)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center}
+h1{font-size:clamp(34px,4.6vw,52px);line-height:1.05;letter-spacing:-.02em;font-weight:700;margin:0 0 16px}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 8px}
+h3{font-size:19px;margin:0 0 6px}
+.lead{font-size:18px;color:var(--soft);max-width:34em;margin:0 0 22px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;padding:11px 18px;border-radius:8px;font-weight:600;text-decoration:none;border:1px solid var(--teal)}
+.btn.primary{background:var(--teal);color:#04120e}
+.btn.ghost{color:var(--teal)}
+.track{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+.track h3{font-size:15px;color:var(--soft);font-weight:500;margin:0 0 14px}
+.lane{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;align-items:center;margin-bottom:12px}
+.lane .who{font-size:14px;color:var(--soft)}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.st{font:500 13px/1 "Geist Mono",monospace;padding:9px 10px;border-radius:7px;border:1px solid var(--line);white-space:nowrap}
+.st.done{background:var(--deep);border-color:var(--teal);color:var(--ink)}
+.st.ghost{color:#7d8a86;border-style:dashed;text-decoration:line-through}
+.st.crash{background:#3a1012;border-color:var(--red);color:#ffd5d6}
+.st.new{background:var(--teal);color:#04120e;border-color:var(--teal)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--soft);margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.node{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--soft)}
+.node b{display:block;color:var(--ink);font-size:14px}
+.node.dg{border-color:var(--teal)}
+section.band{border-top:1px solid var(--line)}
+.sub{color:var(--soft);margin:0 0 24px;max-width:46em}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+ul.check{list-style:none;padding:0;margin:0}
+ul.check li{padding:10px 0 10px 32px;border-bottom:1px solid var(--line);position:relative}
+ul.check li::before{content:"";position:absolute;left:0;top:13px;width:18px;height:18px;border:2px solid var(--teal);border-radius:5px}
+ol.cmds{margin:0;padding-left:20px}
+ol.cmds li{margin-bottom:14px}
+.code{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:8px 0 0}
+.code pre{margin:0;padding:14px 16px;padding-right:72px;overflow-x:auto;font-size:13.5px;line-height:1.55;white-space:pre}
+.code.wrapme pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.code pre code,.card h3 code{white-space:normal;overflow-wrap:anywhere}
+.copy{position:absolute;top:8px;right:8px;font:500 12px Geist,sans-serif;color:var(--teal);background:#0f1715;border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer;min-height:30px}
+.copy:hover{border-color:var(--teal)}
+.prompt{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:16px;padding:22px 0;border-bottom:1px solid var(--line)}
+.prompt:last-child{border-bottom:0}
+.num{font:700 28px/1 Geist,sans-serif;color:var(--teal)}
+.see{font-size:15px;color:var(--soft);margin:10px 0 0}
+.see b{color:var(--ink);font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--panel)}
+.card.hl{border-color:var(--teal);background:linear-gradient(160deg,#0b2a26,var(--panel))}
+.card p{margin:4px 0 0;color:var(--soft);font-size:15px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--soft);font-weight:500}
+footer.band{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+footer img{height:22px;width:auto}
+@media(max-width:860px){.hero .wrap,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.prompt{grid-template-columns:minmax(0,1fr);gap:6px}.lane{grid-template-columns:minmax(0,1fr);gap:6px}.flow{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:8px 6px}header nav{display:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <a href="https://www.diagrid.io"><img src="diagrid-logo.png" alt="Diagrid"></a>
+  <nav><a href="#setup">Set up</a><a href="#prompts">Prompts</a><a href="#next">Next steps</a><a href="#stuck">Troubleshooting</a></nav>
+</div></header>
+
+<div class="band hero"><div class="wrap">
+  <div>
+    <h1>Make your AI agent survive a crash</h1>
+    <p class="lead">Build a Strands research agent on Amazon Bedrock, then make it durable with Diagrid. When it crashes partway through, it resumes at the step that failed, without redoing or paying again for the steps already finished. About 30 minutes, all from prompts in Claude Code.</p>
+    <div class="btns">
+      <a class="btn primary" href="#prompts">Start with the prompts</a>
+      <a class="btn ghost" href="https://github.com/diagrid-labs/strands-research-demo">Get the code</a>
+    </div>
+  </div>
+  <div class="track" aria-label="A research run that crashes and resumes">
+    <h3>One research run, before and after a crash</h3>
+    <div class="lane"><span class="who">First run</span>
+      <div class="steps"><span class="st new">search</span><span class="st new">fetch 1</span><span class="st new">fetch 2</span><span class="st crash">fetch 3 ✕</span></div></div>
+    <div class="lane"><span class="who">Plain agent, restarted</span>
+      <div class="steps"><span class="st new">search</span><span class="st new">fetch 1</span><span class="st new">fetch 2</span><span class="st crash">fetch 3 ✕</span></div></div>
+    <div class="lane"><span class="who">Durable agent, restarted</span>
+      <div class="steps"><span class="st ghost">search</span><span class="st ghost">fetch 1</span><span class="st ghost">fetch 2</span><span class="st new">fetch 3</span><span class="st new">fetch 4</span><span class="st new">report</span></div></div>
+    <div class="legend"><span><i style="background:var(--teal)"></i>runs (and costs model calls)</span><span><i style="border:1px dashed #7d8a86"></i>skipped: already recorded in Diagrid</span><span><i style="background:#3a1012;border:1px solid var(--red)"></i>crash</span></div>
+    <div class="flow">
+      <div class="node"><b>Your laptop</b>runs the Strands agent</div>
+      <div class="node dg"><b>Diagrid</b>records each step, resumes the run</div>
+      <div class="node"><b>Amazon Bedrock</b>runs the Claude model</div>
+    </div>
+  </div>
+</div></div>
+
+<section class="band" id="setup"><div class="wrap two">
+  <div>
+    <h2>What you need</h2>
+    <ul class="check">
+      <li>A <b>Diagrid account</b>: sign up at <a href="https://catalyst.diagrid.io">catalyst.diagrid.io</a></li>
+      <li><b>Claude Code</b>: <a href="https://claude.com/claude-code">claude.com/claude-code</a></li>
+      <li><b>Python 3.12 or 3.13</b> and <a href="https://docs.astral.sh/uv/">uv</a></li>
+      <li><b>AWS</b> with access to Claude on Amazon Bedrock (the prompts use <code>eu-west-1</code>)</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Set up in 5 minutes</h2>
+    <ol class="cmds">
+      <li>Sign in to AWS (opens a browser)
+        <div class="code wrapme"><button class="copy">Copy</button><pre>aws login</pre></div></li>
+      <li>Install the Diagrid plugin for Claude Code
+        <div class="code wrapme"><button class="copy">Copy</button><pre>claude plugin marketplace add diagridio/catalyst-ai
+claude plugin install diagrid@diagrid</pre></div></li>
+      <li>Start <code>claude</code> in an empty folder, type <code>/mcp</code>, pick <code>plugin:diagrid:diagrid</code> and choose <b>Authenticate</b>. Pick your organization and approve write access.</li>
+    </ol>
+  </div>
+</div></section>
+
+<section class="band" id="prompts"><div class="wrap">
+  <h2>The prompts</h2>
+  <p class="sub">Paste these into Claude Code in order. Each one says what you should see.</p>
+  <div id="plist"></div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>Use it on your own agent</h2>
+    <p class="sub">Open your agent's folder in Claude Code and run this. Adapters exist for Strands, LangGraph, CrewAI, Google ADK, OpenAI Agents, Pydantic AI, LangChain, smolagents and the Claude Agent SDK in Python, plus .NET, Java, Go and TypeScript (Mastra). A hand-written agent loop works too.</p>
+  </div>
+  <div class="code wrapme"><button class="copy">Copy</button><pre>/diagrid:diagrid-agent-durability Make the &lt;framework&gt; agent in this folder durable on Diagrid, in my default project. Keep the model and tools unchanged.</pre></div>
+</div></section>
+
+<section class="band" id="next"><div class="wrap">
+  <h2>Where to go next</h2>
+  <p class="sub">More guides, and more Claude Code commands from the Diagrid plugin.</p>
+  <div class="cards">
+    <a class="card hl" href="https://docs.diagrid.io/getting-started/quickstarts/" style="text-decoration:none;color:inherit"><h3>Diagrid quickstarts →</h3><p>Step-by-step guides for durable AI agents, workflows and apps. Code in <span class="mono">diagridio/catalyst-quickstarts</span>.</p></a>
+    <div class="card"><h3><code>/diagrid:diagrid-deploy</code></h3><p>Set up an app, agent or MCP server in Diagrid, with its connections.</p></div>
+    <div class="card"><h3><code>/diagrid:diagrid-workflow-scaffold</code></h3><p>Create a durable workflow from a description.</p></div>
+    <div class="card"><h3><code>/diagrid:diagrid-workflow-from-diagram</code></h3><p>Turn a Mermaid, BPMN or whiteboard diagram into a workflow.</p></div>
+    <div class="card"><h3><code>/diagrid:diagrid-activity-idempotency</code></h3><p>Make tools with side effects safe to retry.</p></div>
+    <div class="card"><h3><code>/diagrid:diagrid-debug</code></h3><p>Find out why a run is stuck or failed, then rerun or stop it.</p></div>
+  </div>
+  <p class="sub" style="margin-top:20px">Also: <a href="https://docs.diagrid.io">Diagrid docs</a> · <a href="https://catalyst.diagrid.io">Diagrid console</a> · <a href="https://github.com/diagridio/catalyst-quickstarts">quickstarts on GitHub</a></p>
+</div></section>
+
+<section class="band" id="stuck"><div class="wrap">
+  <h2>If you get stuck</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>What you see</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td><code>Your session has expired</code> or <code>ExpiredToken</code></td><td>Run <code>aws login</code> again</td></tr>
+      <tr><td><code>MissingDependencyException ... botocore[crt]</code></td><td><code>uv add "botocore[crt]"</code></td></tr>
+      <tr><td><code>The provided model identifier is invalid</code></td><td>Pass <code>region_name</code> to <code>BedrockModel</code>; the AWS profile's default region may not have the model</td></tr>
+      <tr><td><code>NOT_AUTHENTICATED</code>, or the wrong Diagrid organization</td><td><code>/mcp</code> → <code>plugin:diagrid:diagrid</code> → Clear authentication → Authenticate, and pick the right organization</td></tr>
+      <tr><td><code>address already in use</code> on port 5001</td><td>An agent is already running: <code>kill $(lsof -ti :5001)</code></td></tr>
+      <tr><td>Ctrl-C lets the run finish instead of crashing</td><td>Expected: it shuts down politely. Use the crash line</td></tr>
+      <tr><td>The plain agent prints all four fetches, then crashes</td><td>Its tools run in parallel: add <code>SequentialToolExecutor</code></td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <span>Code and README: <a href="https://github.com/diagrid-labs/strands-research-demo">diagrid-labs/strands-research-demo</a></span>
+  <a href="https://www.diagrid.io"><img src="diagrid-logo.png" alt="Diagrid"></a>
+</div></footer>
+
+<script>
+{
+  const P = [
+    ["Check you're connected",
+     "Check that I'm connected to Diagrid (which organization and project?) and that I can call Claude on Amazon Bedrock in eu-west-1 with model eu.anthropic.claude-sonnet-5-5.",
+     "<b>Your Diagrid organization</b> and the project <code>default</code>, and a short reply from the model. If the model isn't available, ask Claude to list the Claude models in your region."],
+    ["Build a plain Strands agent",
+     "Create a simple Strands Agents research assistant in Python with uv, in a new folder strands-research-demo.\n- Use Amazon Bedrock. Put AWS_REGION=eu-west-1 and BEDROCK_MODEL_ID=eu.anthropic.claude-sonnet-5-5 in .env (gitignored), load it with python-dotenv, and pass region_name to BedrockModel explicitly.\n- Add \"botocore[crt]\" as a dependency (needed for credentials from `aws login`).\n- Three tools:\n  - search_sources(question) returns 4 fixed Wikipedia topics: Fault_tolerance, Application_checkpointing, Write-ahead_logging, Idempotence.\n  - fetch_page(topic) gets the topic's summary from https://en.wikipedia.org/api/rest_v1/page/summary/<topic>, sleeps 3 seconds and prints \"[fetch] <topic>\".\n  - write_report(report) saves report.md and prints \"[write] report.md\".\n- Run tools one at a time with SequentialToolExecutor.\n- In fetch_page, keep a module-level list of fetches, record this fetch's number n when it starts, and add this line after the sleep, commented out:\n  # if n == 3: os._exit(1)  # <- uncomment to simulate a crash\n- Take the question from the command line, default \"How do systems survive crashes?\".\nKeep it short, then run it once.",
+     "<code>[search]</code>, then four <code>[fetch]</code> lines about 3 seconds apart, then <code>[write] report.md</code> and a short answer."],
+    ["Show the problem",
+     "Uncomment the crash line in fetch_page and run the agent twice. Show me where each run stopped. Then comment the line out again.",
+     "<b>Both runs die after the third fetch</b>, and the second starts over from <code>[search]</code>. A plain agent keeps nothing, so every crash means paying for every model call again."],
+    ["Make it durable",
+     "/diagrid:diagrid-agent-durability Make the Strands agent in this folder durable on Diagrid, in my default project. Keep the Bedrock model and the tools unchanged, keep the change as small as possible, and use the project's managed kvstore for the agent's history.",
+     "Claude adds the Diagrid adapter, creates an <code>Agent</code> resource in Diagrid, writes its connection into <code>.env</code> and adds a small <code>durable_agent.py</code>. <b>Your agent code doesn't change.</b>"],
+    ["Crash it and watch it resume",
+     "Uncomment the crash line. Start the durable agent and send it a research question. When it crashes, restart it without changing any code, and show me that the same run resumed and finished. Then comment the crash line out and stop the agent.",
+     "The first process dies after the third fetch. <b>After the restart there's no search and no first two fetches</b>: it continues at <code>Write-ahead_logging</code>, then <code>Idempotence</code>, then writes the report."],
+    ["See the proof",
+     "Show me the last workflow run for research-agent in my default project: which steps ran before the crash and which after. Give me the Diagrid console link.",
+     "<b>One run ID</b>, its recorded steps (<code>strands_call_model</code>, <code>strands_execute_tool</code>, &hellip;) and a link to the run in the Diagrid console."]
+  ];
+  const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  document.getElementById("plist").innerHTML = P.map((p,i) =>
+    `<div class="prompt"><div class="num">${i+1}</div><div><h3>${p[0]}</h3>
+     <div class="code wrapme"><button class="copy">Copy</button><pre>${esc(p[1])}</pre></div>
+     <p class="see">You should see: ${p[2]}</p></div></div>`).join("");
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".copy"); if (!b) return;
+    const t = b.parentElement.querySelector("pre").textContent;
+    navigator.clipboard.writeText(t).then(() => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1400); },
+      () => { b.textContent = "Select and copy"; });
+  });
+}
+</script>
+</body>
+</html>

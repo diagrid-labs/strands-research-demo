@@ -1,0 +1,6 @@
+### Ask the durable research agent (start "4 Start durable agent" first)
+# Click "Send Request" below. Edit the task text to ask something else.
+POST http://localhost:5001/agent/run
+Content-Type: application/json
+
+{"task": "How do systems survive crashes?"}

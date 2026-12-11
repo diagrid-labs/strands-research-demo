@@ -1,0 +1,55 @@
+{
+  // Workshop controls: Cmd Shift P -> "Tasks: Run Task", then pick a step.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "0 Check: nothing on port 5001",
+      "type": "shell",
+      "command": "lsof -ti :5001 && echo 'An agent is still running on 5001 - run \"Stop agent\"' || echo 'Port 5001 is free'",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true }
+    },
+    {
+      "label": "1 Run plain agent",
+      "type": "shell",
+      "command": "uv run agent.py \"How do systems survive crashes?\"",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "2 Crash line ON",
+      "type": "shell",
+      "command": "sed -i '' 's/^    # if n == 3: os._exit(1)/    if n == 3: os._exit(1)/' agent.py && grep -n 'n == 3' agent.py",
+      "problemMatcher": [],
+      "presentation": { "reveal": "silent", "panel": "shared", "clear": true }
+    },
+    {
+      "label": "2 Crash line OFF",
+      "type": "shell",
+      "command": "sed -i '' 's/^    if n == 3: os._exit(1)/    # if n == 3: os._exit(1)/' agent.py && grep -n 'n == 3' agent.py",
+      "problemMatcher": [],
+      "presentation": { "reveal": "silent", "panel": "shared", "clear": true }
+    },
+    {
+      "label": "4 Start durable agent",
+      "type": "shell",
+      "command": "uv run --env-file .env durable_agent.py",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "4 Ask question (curl)",
+      "type": "shell",
+      "command": "curl -s -X POST localhost:5001/agent/run -H 'Content-Type: application/json' -d '{\"task\":\"How do systems survive crashes?\"}'",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "Stop agent",
+      "type": "shell",
+      "command": "kill $(lsof -ti :5001) 2>/dev/null && echo 'Agent stopped' || echo 'No agent was running'",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true }
+    }
+  ]
+}
