@@ -1,5 +1,14 @@
 # Durable Strands research agent with Diagrid
 
+> **New to Diagrid?** Start with the **[Diagrid quickstarts](https://docs.diagrid.io/getting-started/quickstarts/)**
+> for durable AI agents, workflows and apps
+> ([code on GitHub](https://github.com/diagridio/catalyst-quickstarts)).
+>
+> **Not using Claude Code?** The same prompts work in other coding tools such as
+> **GitHub Copilot** and **Codex**. Install the Diagrid skills and connect the Diagrid MCP
+> server for your tool by following the
+> [Diagrid plugin install steps](https://github.com/diagridio/catalyst-ai#install).
+
 A [Strands Agents](https://strandsagents.com) research assistant on Amazon Bedrock that
 **survives crashes**. Kill it partway through a task and restart it: it picks up at the
 step that crashed instead of starting over. The finished steps (model calls and tool
@@ -22,7 +31,8 @@ A web version of this guide is in [`docs/index.html`](docs/index.html).
 ## 1. What you need
 
 - [ ] A **Diagrid account**: sign up at [catalyst.diagrid.io](https://catalyst.diagrid.io)
-- [ ] **Claude Code**: [claude.com/claude-code](https://claude.com/claude-code)
+- [ ] **Claude Code**: [claude.com/claude-code](https://claude.com/claude-code), or
+      GitHub Copilot or Codex ([setup for those](https://github.com/diagridio/catalyst-ai#install))
 - [ ] **Python 3.12 or 3.13** and **[uv](https://docs.astral.sh/uv/)**
 - [ ] **AWS** with access to Claude on **Amazon Bedrock** (this guide uses `eu-west-1`).
       Any model Strands supports works; Bedrock is what the prompts use.
@@ -45,6 +55,9 @@ A web version of this guide is in [`docs/index.html`](docs/index.html).
 ## 3. The prompts
 
 Run these in Claude Code, in order, in an empty folder. Each one says what you should see.
+In GitHub Copilot or Codex, paste the same prompts. Where a prompt starts with
+`/diagrid:diagrid-agent-durability`, ask your tool to use the `diagrid-agent-durability`
+skill instead.
 
 ### Prompt 1: check you're connected
 

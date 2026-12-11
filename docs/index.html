@@ -81,6 +81,12 @@ ol.cmds li{margin-bottom:14px}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--soft);font-weight:500}
+.strip{padding-block:12px;background:var(--deep);border-bottom:1px solid var(--teal)}
+.strip .wrap{display:flex;justify-content:space-between;align-items:center;gap:8px 24px;flex-wrap:wrap;font-size:15px}
+.strip-main{color:var(--ink);text-decoration:none}
+.strip-main:hover{text-decoration:underline}
+.strip-side{color:#d3e6e0}
+.strip-side a{color:var(--ink)}
 footer.band{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
 footer img{height:22px;width:auto}
@@ -94,10 +100,15 @@ footer img{height:22px;width:auto}
   <nav><a href="#setup">Set up</a><a href="#prompts">Prompts</a><a href="#next">Next steps</a><a href="#stuck">Troubleshooting</a></nav>
 </div></header>
 
+<div class="strip band"><div class="wrap">
+  <a class="strip-main" href="https://docs.diagrid.io/getting-started/quickstarts/"><b>New to Diagrid?</b> Start with the Diagrid quickstarts for durable AI agents, workflows and apps →</a>
+  <span class="strip-side">Not using Claude Code? The prompts also work in <b>GitHub Copilot</b> and <b>Codex</b>: <a href="https://github.com/diagridio/catalyst-ai#install">set them up</a></span>
+</div></div>
+
 <div class="band hero"><div class="wrap">
   <div>
     <h1>Make your AI agent survive a crash</h1>
-    <p class="lead">Build a Strands research agent on Amazon Bedrock, then make it durable with Diagrid. When it crashes partway through, it resumes at the step that failed, without redoing or paying again for the steps already finished. About 30 minutes, all from prompts in Claude Code.</p>
+    <p class="lead">Build a Strands research agent on Amazon Bedrock, then make it durable with Diagrid. When it crashes partway through, it resumes at the step that failed, without redoing or paying again for the steps already finished. About 30 minutes, all from prompts in Claude Code, GitHub Copilot or Codex.</p>
     <div class="btns">
       <a class="btn primary" href="#prompts">Start with the prompts</a>
       <a class="btn ghost" href="https://github.com/diagrid-labs/strands-research-demo">Get the code</a>
@@ -125,7 +136,7 @@ footer img{height:22px;width:auto}
     <h2>What you need</h2>
     <ul class="check">
       <li>A <b>Diagrid account</b>: sign up at <a href="https://catalyst.diagrid.io">catalyst.diagrid.io</a></li>
-      <li><b>Claude Code</b>: <a href="https://claude.com/claude-code">claude.com/claude-code</a></li>
+      <li><b>Claude Code</b>: <a href="https://claude.com/claude-code">claude.com/claude-code</a>, or GitHub Copilot or Codex (<a href="https://github.com/diagridio/catalyst-ai#install">setup for those</a>)</li>
       <li><b>Python 3.12 or 3.13</b> and <a href="https://docs.astral.sh/uv/">uv</a></li>
       <li><b>AWS</b> with access to Claude on Amazon Bedrock (the prompts use <code>eu-west-1</code>)</li>
     </ul>
@@ -145,7 +156,7 @@ claude plugin install diagrid@diagrid</pre></div></li>
 
 <section class="band" id="prompts"><div class="wrap">
   <h2>The prompts</h2>
-  <p class="sub">Paste these into Claude Code in order. Each one says what you should see.</p>
+  <p class="sub">Paste these into Claude Code in order. Each one says what you should see. In GitHub Copilot or Codex, paste the same prompts, and for prompt 4 ask your tool to use the <code>diagrid-agent-durability</code> skill.</p>
   <div id="plist"></div>
 </div></section>
 
