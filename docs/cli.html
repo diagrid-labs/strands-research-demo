@@ -42,14 +42,10 @@ diagrid project use default</pre></div>
   </div>
 </div></section>
 
-<section class="band" id="identity"><div class="wrap two">
-  <div>
-    <h2>2. Give the agent an identity</h2>
-    <p class="sub">Every app or agent that talks to Diagrid needs its own <b>identity</b>. Creating one gives you an <b>API token</b>. The agent sends that token, with your project's addresses, every time it connects, so Diagrid knows which agent is calling and what it is allowed to do.</p>
-    <p class="sub">Prompt 4 did this for you. This is how to do it yourself. The first line creates the identity. The rest writes the four values the agent needs into <code>.env</code>.</p>
-  </div>
-  <div>
-    <div class="code wrapme"><button class="copy">Copy</button><pre>diagrid agent create research-agent --project default --wait
+<section class="band" id="identity"><div class="wrap">
+  <h2>2. Give the agent an identity</h2>
+  <p class="sub">Every app or agent that talks to Diagrid needs its own <b>identity</b>. Creating one gives you an <b>API token</b>. The agent sends that token, with your project's addresses, every time it connects, so Diagrid knows which agent is calling and what it is allowed to do.</p>
+  <div class="code"><button class="copy">Copy</button><pre>diagrid agent create research-agent --project default --wait
 
 cat &gt;&gt; .env &lt;&lt;EOF
 APP_ID=research-agent
@@ -57,8 +53,7 @@ DAPR_API_TOKEN=$(diagrid agent get research-agent --project default -o json | jq
 DAPR_GRPC_ENDPOINT=$(diagrid project get default -o json | jq -r '.status.endpoints.grpc.url')
 DAPR_HTTP_ENDPOINT=$(diagrid project get default -o json | jq -r '.status.endpoints.http.url')
 EOF</pre></div>
-    <p class="see">Then start the agent with <code>uv run --env-file .env durable_agent.py</code>. Needs <a href="https://jqlang.org">jq</a>. If <code>.env</code> already has these lines, delete them first. <b>Keep <code>.env</code> out of git</b>: the token is a password for the agent.</p>
-  </div>
+  <p class="see">Then start the agent with <code>uv run --env-file .env durable_agent.py</code>.</p>
 </div></section>
 
 <section class="band" id="look"><div class="wrap">

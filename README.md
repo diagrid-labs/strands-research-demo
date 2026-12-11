@@ -176,8 +176,7 @@ diagrid project use default   # so you don't need --project on every command
 
 Every app or agent that talks to Diagrid needs its own **identity**. Creating one gives
 you an **API token**. The agent sends that token, with your project's endpoints, every time
-it connects, so Diagrid knows which agent is calling and what it is allowed to do. Prompt 4
-did this for you. This is how to do it yourself:
+it connects, so Diagrid knows which agent is calling and what it is allowed to do.
 
 ```bash
 diagrid agent create research-agent --project default --wait
@@ -190,11 +189,7 @@ DAPR_HTTP_ENDPOINT=$(diagrid project get default -o json | jq -r '.status.endpoi
 EOF
 ```
 
-The first line creates the identity `research-agent`. The rest writes four lines to `.env`:
-the identity name, its token, and the project's gRPC and HTTP addresses. `durable_agent.py`
-reads them when it starts (the VS Code tasks run it with `--env-file .env`). It needs
-[jq](https://jqlang.org). If `.env` already has these lines, delete them first. Keep `.env`
-out of git: the token is a password for the agent.
+Then start the agent with `uv run --env-file .env durable_agent.py`.
 
 **Look around**
 
